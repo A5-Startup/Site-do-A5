@@ -1,0 +1,965 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Análises para Acessibilidade e Adaptação de Alunos Autistas — Portal A5</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap');
+        
+        :root {
+            --a5-red: #E62E2D;
+            --a5-yellow: #F5B727;
+            --a5-blue: #2546E8;
+            --a5-green: #22C55E;
+            --a5-dark: #0F172A;
+        }
+
+        body {
+            font-family: 'Plus Jakarta Sans', sans-serif;
+            background-color: #F1F5F9;
+            background-image: 
+                radial-gradient(at 0% 0%, rgba(37, 70, 232, 0.08) 0px, transparent 45%),
+                radial-gradient(at 100% 0%, rgba(230, 46, 45, 0.08) 0px, transparent 45%),
+                radial-gradient(at 100% 100%, rgba(34, 197, 94, 0.08) 0px, transparent 45%),
+                radial-gradient(at 0% 100%, rgba(245, 183, 39, 0.10) 0px, transparent 45%);
+            min-height: 100vh;
+            color: #0F172A;
+        }
+
+        /* Faixa e Gradientes Oficiais da Nova Logo A5 */
+        .a5-gradient-bar {
+            background: linear-gradient(90deg, #F5B727 0%, #E62E2D 33%, #2546E8 66%, #22C55E 100%);
+        }
+
+        .a5-gradient-text {
+            background: linear-gradient(135deg, #E62E2D 0%, #2546E8 55%, #16A34A 100%);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+        }
+
+        .a5-btn-primary {
+            background: #0F172A;
+            color: #FFFFFF;
+            transition: all 0.25s cubic-bezier(0.4, 0, 0.2, 1);
+        }
+        .a5-btn-primary:hover {
+            background: #2546E8;
+            transform: translateY(-2px);
+            box-shadow: 0 12px 24px -6px rgba(37, 70, 232, 0.35);
+        }
+
+        /* Marca d'água de quebra-cabeça original preservada */
+        .bg-puzzle {
+            position: relative;
+            overflow: hidden;
+        }
+        
+        .bg-puzzle::before {
+            content: "";
+            position: absolute;
+            top: 0; left: 0; right: 0; bottom: 0;
+            background-image: url('papelparedeautismo.png');
+            background-size: cover;
+            background-position: center;
+            opacity: 0.06;
+            z-index: 0;
+            pointer-events: none;
+        }
+
+        .content-layer {
+            position: relative;
+            z-index: 1;
+        }
+
+        /* Controle de Telas (SPA) funcionando perfeitamente */
+        .tela {
+            display: none;
+            opacity: 0;
+            transition: opacity 0.28s ease-in-out;
+        }
+        .tela.ativa {
+            display: flex;
+            opacity: 1;
+        }
+
+        /* Estilização do Slider (-5 a +5) */
+        input[type="range"] {
+            -webkit-appearance: none;
+            width: 100%;
+            height: 12px;
+            background: linear-gradient(90deg, #FCA5A5 0%, #E2E8F0 50%, #86EFAC 100%);
+            border-radius: 999px;
+            outline: none;
+            margin: 18px 0;
+        }
+        input[type="range"]::-webkit-slider-thumb {
+            -webkit-appearance: none;
+            appearance: none;
+            width: 32px;
+            height: 32px;
+            background: #2546E8;
+            border: 4px solid #FFFFFF;
+            border-radius: 50%;
+            cursor: pointer;
+            transition: all 0.2s;
+            box-shadow: 0 4px 12px rgba(37, 70, 232, 0.4);
+        }
+        input[type="range"]::-webkit-slider-thumb:hover {
+            transform: scale(1.15);
+            background: #1D4ED8;
+        }
+    </style>
+</head>
+<body class="flex flex-col items-center">
+
+    <!-- Faixa Superior com a Paleta A5 -->
+    <div class="w-full h-1.5 a5-gradient-bar sticky top-0 z-50"></div>
+
+<!-- Cabeçalho com Todos os Índices Funcionando -->
+    <header class="w-full bg-white/95 backdrop-blur-md shadow-sm border-b border-slate-200/80 sticky top-1.5 z-40">
+        <div class="max-w-7xl mx-auto flex justify-between items-center px-6 py-3.5">
+            
+            <!-- Logo A5 + Título do Portal (Canto Superior Esquerdo) -->
+            <div class="flex items-center gap-3.5 cursor-pointer group" onclick="navegarPara('tela-inicial')">
+                <div title="Voltar ao Início" class="relative h-14 w-14 rounded-2xl bg-white shadow-md border border-slate-100 p-1 flex items-center justify-center overflow-hidden group-hover:scale-105 transition-transform shrink-0">
+                    <img src="file:///D:/Bibliotecas/Área de Trabalho/A5/Logo.png" 
+                         onerror="if(!this.dataset.tried){this.dataset.tried='1';this.src='Logo.png';}else{this.style.display='none';document.getElementById('logo-svg-fallback').classList.remove('hidden');}" 
+                         alt="Logo Portal A5" 
+                         class="h-full w-full object-contain rounded-xl">
+                    <!-- SVG Oficial A5 de Segurança caso o navegador bloqueie caminho local -->
+                    <svg id="logo-svg-fallback" class="hidden w-12 h-12" viewBox="0 0 100 100" fill="none">
+                        <defs>
+                            <linearGradient id="a5Grad" x1="0%" y1="0%" x2="100%" y2="100%">
+                                <stop offset="0%" stop-color="#F5B727"/>
+                                <stop offset="30%" stop-color="#E62E2D"/>
+                                <stop offset="65%" stop-color="#2546E8"/>
+                                <stop offset="100%" stop-color="#22C55E"/>
+                            </linearGradient>
+                        </defs>
+                        <path d="M62 14 H40 C36 14 35 18 35 24 C35 30 37 32 42 32 H54 C74 32 86 45 86 62 C86 80 70 92 50 92 C30 92 14 79 16 58" stroke="url(#a5Grad)" stroke-width="9" stroke-linecap="round" fill="none"/>
+                        <circle cx="50" cy="41" r="6.5" fill="#E62E2D"/>
+                        <path d="M32 50 H68 M50 47 V63 M50 61 L39 80 M50 61 L61 80" stroke="url(#a5Grad)" stroke-width="8" stroke-linecap="round" stroke-linejoin="round"/>
+                        <circle cx="32" cy="50" r="4.5" fill="#E62E2D"/>
+                        <circle cx="68" cy="50" r="4.5" fill="#2546E8"/>
+                        <circle cx="39" cy="80" r="4.5" fill="#2546E8"/>
+                        <circle cx="61" cy="80" r="4.5" fill="#22C55E"/>
+                    </svg>
+                </div>
+                <div>
+                    <span class="text-[11px] font-extrabold tracking-widest text-blue-600 uppercase block">Serviço de Acompanhamento do A5</span>
+                    <h1 class="text-sm md:text-base font-extrabold text-slate-900 tracking-tight uppercase leading-tight">
+                        Análises para Acessibilidade e Adaptação de Alunos Autistas
+                    </h1>
+                </div>
+            </div>
+
+            <!-- Menu de Navegação + Botão de Ação (Direita) -->
+            <div class="flex items-center gap-7">
+                <nav class="hidden lg:flex items-center gap-7 text-sm font-bold text-slate-600">
+                    <button onclick="navegarPara('tela-inicial')" class="hover:text-blue-600 transition-colors">Início</button>
+                    <button onclick="navegarPara('tela-login-aluno')" class="hover:text-blue-600 transition-colors">Área do Aluno</button>
+                    <button onclick="navegarPara('tela-login-professor')" class="hover:text-emerald-600 transition-colors">Área do Professor</button>
+                    <button onclick="navegarPara('tela-planos-instituicao')" class="hover:text-red-600 transition-colors">Planos</button>
+                </nav>
+
+                <button onclick="" class="a5-btn-primary text-xs md:text-sm font-bold px-5 py-2.5 rounded-full shadow-sm">
+                    Fale Conosco
+                </button>
+            </div>
+        </div>
+    </header>
+    <!-- ========================================== -->
+    <!-- TELA 1: INÍCIO                             -->
+    <!-- ========================================== -->
+    <main id="tela-inicial" class="tela ativa flex-1 w-full max-w-7xl px-4 py-10 md:py-14 flex-col items-center justify-center content-layer">
+        
+        <!-- Hero Banner com Elementos Visuais -->
+        <div class="w-full bg-white rounded-3xl shadow-xl border border-slate-200/80 p-8 md:p-12 mb-12 relative overflow-hidden bg-puzzle">
+            <!-- Decoração de Fundo com as Cores da Logo -->
+            <div class="absolute -top-16 -right-16 w-64 h-64 rounded-full bg-gradient-to-br from-red-500/15 via-yellow-400/15 to-blue-600/15 blur-2xl pointer-events-none"></div>
+            <div class="absolute -bottom-16 -left-16 w-64 h-64 rounded-full bg-gradient-to-tr from-blue-600/15 via-emerald-500/15 to-yellow-400/15 blur-2xl pointer-events-none"></div>
+
+            <div class="max-w-3xl mx-auto text-center content-layer">
+                <div class="inline-flex items-center gap-2 bg-slate-900 text-white px-4 py-1.5 rounded-full text-xs font-bold tracking-wider uppercase mb-6 shadow-sm">
+                    <span class="w-2.5 h-2.5 rounded-full bg-amber-400"></span>
+                    <span class="w-2.5 h-2.5 rounded-full bg-red-500 -ml-1"></span>
+                    <span class="w-2.5 h-2.5 rounded-full bg-blue-500 -ml-1"></span>
+                    <span class="w-2.5 h-2.5 rounded-full bg-emerald-400 -ml-1 mr-1"></span>
+                    Metodologia A5 • Inclusão Escolar
+                </div>
+
+                <h2 class="text-3xl md:text-5xl font-black text-slate-900 tracking-tight leading-tight mb-5">
+                    Análises Psiquiátricas que garantem a <span class="a5-gradient-text">Inclusão Escolar</span>
+                </h2>
+                
+                <p class="text-base md:text-lg text-slate-600 max-w-2xl mx-auto mb-8 leading-relaxed font-medium">
+                    O serviço que acompanha adaptações escolares através de bases científicas. Inclusão para o aluno, suporte para a escola e orientações para os professores. 
+                </p>
+
+                <div class="flex flex-wrap justify-center gap-4">
+                    <button onclick="navegarPara('tela-login-aluno')" class="a5-btn-primary font-bold text-base px-8 py-3.5 rounded-full shadow-lg flex items-center gap-2">
+                        Começar Questionário A5
+                        <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M13 7l5 5m0 0l-5 5m5-5H6"></path></svg>
+                    </button>
+                    <button onclick="navegarPara('tela-planos-instituicao')" class="bg-slate-100 hover:bg-slate-200 text-slate-800 font-bold text-base px-8 py-3.5 rounded-full transition-all">
+                        Ver Tipos de Contratação
+                    </button>
+                </div>
+            </div>
+        </div>
+
+        <!-- Grid Principal: 3 Cartões Profissionais com Cabeçalhos Ilustrados -->
+        <div class="grid md:grid-cols-3 gap-8 w-full">
+            
+            <!-- CARTÃO 1: SOU UM ALUNO (Azul & Ciano da Logo) -->
+            <div class="bg-white rounded-3xl shadow-lg border border-slate-200/90 overflow-hidden flex flex-col transition-all duration-300 hover:-translate-y-2 hover:shadow-2xl group">
+                <!-- Ilustração Superior Vibrante -->
+                <div class="h-48 bg-gradient-to-br from-[#1E40AF] via-[#2546E8] to-[#0EA5E9] p-6 flex flex-col justify-between relative overflow-hidden">
+                    <div class="absolute -right-8 -bottom-8 w-36 h-36 bg-white/10 rounded-full"></div>
+                    <span class="bg-white/20 backdrop-blur-md text-white text-xs font-extrabold uppercase tracking-wider px-3 py-1 rounded-full w-fit">
+                        Perfil Estudante
+                    </span>
+                    <div class="flex items-center justify-center my-auto z-10">
+                        <div class="bg-white/95 p-4 rounded-2xl shadow-lg transform group-hover:scale-110 transition-transform">
+                            <svg class="w-12 h-12 text-[#2546E8]" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                                <circle cx="12" cy="8" r="4"></circle>
+                                <path d="M6 21v-2a4 4 0 0 1 4-4h4a4 4 0 0 1 4 4v2"></path>
+                                <path d="M10 10q2 2 4 0"></path>
+                            </svg>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Corpo do Cartão -->
+                <div class="p-8 flex-1 flex flex-col text-center bg-puzzle">
+                    <h3 class="text-2xl font-black text-slate-900 mb-3 content-layer">SOU UM ALUNO</h3>
+                    <p class="text-slate-600 text-sm md:text-base mb-8 leading-relaxed content-layer">
+                        Clique aqui para responder ao Questionário A5, acessar seus resultados e enviar seus dados para a sua escola.
+                    </p>
+                    <button onclick="navegarPara('tela-login-aluno')" class="mt-auto w-full bg-[#2546E8] hover:bg-blue-800 text-white font-bold text-base py-3.5 px-6 rounded-2xl shadow-md hover:shadow-xl transition-all content-layer">
+                        COMEÇAR
+                    </button>
+                </div>
+            </div>
+
+            <!-- CARTÃO 2: SOU UM PROFESSOR (Amarelo & Verde da Logo) -->
+            <div class="bg-white rounded-3xl shadow-lg border border-slate-200/90 overflow-hidden flex flex-col transition-all duration-300 hover:-translate-y-2 hover:shadow-2xl group">
+                <!-- Ilustração Superior Vibrante -->
+                <div class="h-48 bg-gradient-to-br from-[#F5B727] via-[#10B981] to-[#16A34A] p-6 flex flex-col justify-between relative overflow-hidden">
+                    <div class="absolute -right-8 -bottom-8 w-36 h-36 bg-white/15 rounded-full"></div>
+                    <span class="bg-slate-900/25 backdrop-blur-md text-white text-xs font-extrabold uppercase tracking-wider px-3 py-1 rounded-full w-fit">
+                        Perfil Docente
+                    </span>
+                    <div class="flex items-center justify-center my-auto z-10">
+                        <div class="bg-white/95 p-4 rounded-2xl shadow-lg transform group-hover:scale-110 transition-transform">
+                            <svg class="w-12 h-12 text-emerald-600" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                                <circle cx="12" cy="8" r="4"></circle>
+                                <path d="M6 21v-2a4 4 0 0 1 4-4h4a4 4 0 0 1 4 4v2"></path>
+                                <rect x="9" y="6" width="6" height="2" rx="1"></rect>
+                                <line x1="16" y1="14" x2="20" y2="10"></line>
+                            </svg>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Corpo do Cartão -->
+                <div class="p-8 flex-1 flex flex-col text-center bg-puzzle">
+                    <h3 class="text-2xl font-black text-slate-900 mb-3 content-layer">SOU UM PROFESSOR</h3>
+                    <p class="text-slate-600 text-sm md:text-base mb-8 leading-relaxed content-layer">
+                        Clique aqui para acessar materiais auxiliares e acompanhar relatórios de perfil dos seus alunos.
+                    </p>
+                    <button onclick="navegarPara('tela-login-professor')" class="mt-auto w-full bg-emerald-600 hover:bg-emerald-700 text-white font-bold text-base py-3.5 px-6 rounded-2xl shadow-md hover:shadow-xl transition-all content-layer">
+                        COMEÇAR
+                    </button>
+                </div>
+            </div>
+
+            <!-- CARTÃO 3: SOU INSTITUIÇÃO (Vermelho & Azul da Logo) -->
+            <div class="bg-white rounded-3xl shadow-lg border border-slate-200/90 overflow-hidden flex flex-col transition-all duration-300 hover:-translate-y-2 hover:shadow-2xl group">
+                <!-- Ilustração Superior Vibrante -->
+                <div class="h-48 bg-gradient-to-br from-[#E62E2D] via-[#DB2777] to-[#2546E8] p-6 flex flex-col justify-between relative overflow-hidden">
+                    <div class="absolute -right-8 -bottom-8 w-36 h-36 bg-white/10 rounded-full"></div>
+                    <span class="bg-white/20 backdrop-blur-md text-white text-xs font-extrabold uppercase tracking-wider px-3 py-1 rounded-full w-fit">
+                        Escolas e Clínicas
+                    </span>
+                    <div class="flex items-center justify-center my-auto z-10">
+                        <div class="bg-white/95 p-4 rounded-2xl shadow-lg transform group-hover:scale-110 transition-transform">
+                            <svg class="w-12 h-12 text-[#E62E2D]" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                                <path d="M3 21h18"></path>
+                                <path d="M9 8h1"></path>
+                                <path d="M9 12h1"></path>
+                                <path d="M9 16h1"></path>
+                                <path d="M14 8h1"></path>
+                                <path d="M14 12h1"></path>
+                                <path d="M14 16h1"></path>
+                                <path d="M5 21V5a2 2 0 0 1 2-2h10a2 2 0 0 1 2 2v16"></path>
+                            </svg>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Corpo do Cartão -->
+                <div class="p-8 flex-1 flex flex-col text-center bg-puzzle">
+                    <h3 class="text-2xl font-black text-slate-900 mb-3 content-layer">SOU INSTITUIÇÃO</h3>
+                    <p class="text-slate-600 text-sm md:text-base mb-8 leading-relaxed content-layer">
+                        Implemente nossa metodologia na sua escola. Conheça os planos de 12 meses e seus benefícios.
+                    </p>
+                    <button onclick="navegarPara('tela-planos-instituicao')" class="mt-auto w-full bg-[#E62E2D] hover:bg-red-700 text-white font-bold text-base py-3.5 px-6 rounded-2xl shadow-md hover:shadow-xl transition-all content-layer">
+                        VER PLANOS
+                    </button>
+                </div>
+            </div>
+
+        </div>
+    </main>
+
+    <!-- ========================================== -->
+    <!-- TELA: LOGIN DO PROFESSOR                   -->
+    <!-- ========================================== -->
+    <main id="tela-login-professor" class="tela flex-1 w-full max-w-md px-4 py-12 flex-col items-center justify-center content-layer">
+        <div class="bg-white rounded-3xl shadow-2xl w-full p-8 border border-slate-200 border-t-8 border-t-emerald-500">
+            <button onclick="navegarPara('tela-inicial')" class="text-slate-500 hover:text-slate-900 font-bold text-sm flex items-center mb-6 focus:outline-none">
+                <svg class="w-5 h-5 mr-1" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M15 19l-7-7 7-7"></path></svg> Voltar ao Início
+            </button>
+            
+            <div class="text-center mb-8">
+                <div class="bg-emerald-100 p-4 rounded-2xl inline-block mb-4 shadow-sm">
+                    <svg class="w-10 h-10 text-emerald-600" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 6.253v13m0-13C10.832 5.477 9.246 5 7.5 5S4.168 5.477 3 6.253v13C4.168 18.477 5.754 18 7.5 18s3.332.477 4.5 1.253m0-13C13.168 5.477 14.754 5 16.5 5c1.747 0 3.332.477 4.5 1.253v13C19.832 18.477 18.247 18 16.5 18c-1.746 0-3.332.477-4.5 1.253"></path></svg>
+                </div>
+                <h2 class="text-3xl font-black text-slate-900 mb-1">Área do Professor</h2>
+                <p class="text-slate-500 text-sm">Acesse com seus dados institucionais</p>
+            </div>
+
+            <form id="form-login-professor" onsubmit="fazerLoginProfessor(event)" class="space-y-5">
+                <div>
+                    <label for="matricula-prof" class="block text-sm font-bold text-slate-700 mb-2">Matrícula Escolar</label>
+                    <input type="text" id="matricula-prof" required placeholder="Escreva sua matrícula aqui" class="w-full px-4 py-3.5 rounded-xl border-2 border-slate-200 focus:border-emerald-500 focus:outline-none text-base transition-colors bg-slate-50">
+                </div>
+                <div>
+                    <label for="senha-prof" class="block text-sm font-bold text-slate-700 mb-2">Senha</label>
+                    <input type="password" id="senha-prof" required placeholder="••••••••" class="w-full px-4 py-3.5 rounded-xl border-2 border-slate-200 focus:border-emerald-500 focus:outline-none text-base transition-colors bg-slate-50">
+                </div>
+                
+                <button type="submit" class="w-full bg-emerald-600 hover:bg-emerald-700 text-white font-bold text-lg px-8 py-4 rounded-xl shadow-lg transition-all mt-2">
+                    ACESSAR PAINEL
+                </button>
+            </form>
+        </div>
+    </main>
+
+    <!-- ========================================== -->
+    <!-- TELA: PAINEL DO PROFESSOR                  -->
+    <!-- ========================================== -->
+    <main id="tela-painel-professor" class="tela flex-1 w-full max-w-6xl px-4 py-12 flex-col content-layer">
+        
+        <div class="bg-white rounded-3xl shadow-sm border border-slate-200 p-6 md:p-8 flex flex-col md:flex-row justify-between items-start md:items-center mb-8 gap-4">
+            <div>
+                <span class="text-xs font-extrabold uppercase tracking-widest text-emerald-600 block mb-1">Área do Professor</span>
+                <h2 class="text-2xl md:text-3xl font-black text-slate-900">Olá, professor(a)  <span id="nome-prof-display" class="text-emerald-600"></span></h2>
+                <p class="text-slate-500 text-sm md:text-base mt-1">Aqui você gerencia seus alunos e acessa o material de capacitação.</p>
+            </div>
+            <button onclick="navegarPara('tela-inicial')" class="text-red-600 hover:bg-red-100 font-bold px-6 py-3 bg-red-50 rounded-xl transition-colors shrink-0">
+                Sair da Conta
+            </button>
+        </div>
+
+        <div class="grid lg:grid-cols-3 gap-8">
+            
+            <!-- Coluna Esquerda: Material de Apoio -->
+            <div class="lg:col-span-2 space-y-8">
+                
+                <!-- Seção de Vídeos -->
+                <section class="bg-white rounded-3xl shadow-md border border-slate-200 p-8">
+                    <h3 class="text-xl md:text-2xl font-black text-slate-900 mb-6 flex items-center">
+                        <span class="bg-emerald-100 text-emerald-600 p-2.5 rounded-xl mr-3">
+                            <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 10l4.553-2.276A1 1 0 0121 8.618v6.764a1 1 0 01-1.447.894L15 14M5 18h8a2 2 0 002-2V8a2 2 0 00-2-2H5a2 2 0 00-2 2v8a2 2 0 002 2z"></path></svg>
+                        </span>
+                        Materiais de Capacitação: Vídeos
+                    </h3>
+                    <div class="grid md:grid-cols-2 gap-6">
+                        <!-- Vídeo 1 -->
+                        <div class="group cursor-pointer">
+                            <div class="bg-slate-900 rounded-2xl h-44 flex items-center justify-center relative overflow-hidden mb-3 shadow-sm group-hover:shadow-lg transition-all">
+                                <div class="bg-white/25 p-3.5 rounded-full backdrop-blur-md group-hover:scale-110 transition-transform">
+                                    <svg class="w-8 h-8 text-white" fill="currentColor" viewBox="0 0 24 24"><path d="M8 5v14l11-7z"></path></svg>
+                                </div>
+                            </div>
+                            <h4 class="font-bold text-slate-900 leading-tight group-hover:text-emerald-600 transition-colors">Como interpretar os Resultados do Questionário A5</h4>
+                            <p class="text-xs font-semibold text-slate-400 mt-1">Duração: 12 min</p>
+                        </div>
+                        <!-- Vídeo 2 -->
+                        <div class="group cursor-pointer">
+                            <div class="bg-slate-900 rounded-2xl h-44 flex items-center justify-center relative overflow-hidden mb-3 shadow-sm group-hover:shadow-lg transition-all">
+                                <div class="bg-white/25 p-3.5 rounded-full backdrop-blur-md group-hover:scale-110 transition-transform">
+                                    <svg class="w-8 h-8 text-white" fill="currentColor" viewBox="0 0 24 24"><path d="M8 5v14l11-7z"></path></svg>
+                                </div>
+                            </div>
+                            <h4 class="font-bold text-slate-900 leading-tight group-hover:text-emerald-600 transition-colors">Adaptações Sensoriais na Sala de Aula</h4>
+                            <p class="text-xs font-semibold text-slate-400 mt-1">Duração: 18 min</p>
+                        </div>
+                    </div>
+                </section>
+
+                <!-- Seção de Apostilas -->
+                <section class="bg-white rounded-3xl shadow-md border border-slate-200 p-8">
+                    <h3 class="text-xl md:text-2xl font-black text-slate-900 mb-6 flex items-center">
+                        <span class="bg-amber-100 text-amber-600 p-2.5 rounded-xl mr-3">
+                            <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 6.253v13m0-13C10.832 5.477 9.246 5 7.5 5S4.168 5.477 3 6.253v13C4.168 18.477 5.754 18 7.5 18s3.332.477 4.5 1.253m0-13C13.168 5.477 14.754 5 16.5 5c1.747 0 3.332.477 4.5 1.253v13C19.832 18.477 18.247 18 16.5 18c-1.746 0-3.332.477-4.5 1.253"></path></svg>
+                        </span>
+                        Materiais de Capacitação: Documentos
+                    </h3>
+                    <div class="space-y-4">
+                        <div class="flex items-center justify-between p-4 bg-amber-50/70 rounded-2xl border border-amber-200/80 hover:bg-amber-100/60 transition-colors">
+                            <div class="flex items-center">
+                                <svg class="w-8 h-8 text-amber-600 mr-4 shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M7 21h10a2 2 0 002-2V9.414a1 1 0 00-.293-.707l-5.414-5.414A1 1 0 0012.586 3H7a2 2 0 00-2 2v14a2 2 0 002 2z"></path></svg>
+                                <div>
+                                    <h4 class="font-bold text-slate-900">Guia para estratégias visuais</h4>
+                                    <p class="text-xs font-semibold text-slate-500">PDF • 2.4 MB</p>
+                                </div>
+                            </div>
+                            <button class="bg-slate-900 text-white font-bold text-sm px-5 py-2.5 rounded-xl shadow-sm hover:bg-blue-600 transition-colors">Baixar</button>
+                        </div>
+                        
+                        <div class="flex items-center justify-between p-4 bg-amber-50/70 rounded-2xl border border-amber-200/80 hover:bg-amber-100/60 transition-colors">
+                            <div class="flex items-center">
+                                <svg class="w-8 h-8 text-amber-600 mr-4 shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M7 21h10a2 2 0 002-2V9.414a1 1 0 00-.293-.707l-5.414-5.414A1 1 0 0012.586 3H7a2 2 0 00-2 2v14a2 2 0 002 2z"></path></svg>
+                                <div>
+                                    <h4 class="font-bold text-slate-900">Guia introdutório ao A5</h4>
+                                    <p class="text-xs font-semibold text-slate-500">PDF • 1.8 MB</p>
+                                </div>
+                            </div>
+                            <button class="bg-slate-900 text-white font-bold text-sm px-5 py-2.5 rounded-xl shadow-sm hover:bg-blue-600 transition-colors">Baixar</button>
+                        </div>
+                    </div>
+                </section>
+            </div>
+
+            <!-- Coluna Direita: Gestão de Alunos (Com os 3 alunos originais) -->
+            <div class="lg:col-span-1">
+                <section class="bg-white rounded-3xl shadow-md border border-slate-200 p-8 h-full flex flex-col">
+                    <h3 class="text-xl md:text-2xl font-black text-slate-900 mb-2 flex items-center">
+                        <span class="bg-blue-100 text-blue-600 p-2.5 rounded-xl mr-3">
+                            <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17 20h5v-2a3 3 0 00-5.356-1.857M17 20H7m10 0v-2c0-.656-.126-1.283-.356-1.857M7 20H2v-2a3 3 0 015.356-1.857M7 20v-2c0-.656.126-1.283.356-1.857m0 0a5.002 5.002 0 019.288 0M15 7a3 3 0 11-6 0 3 3 0 016 0zm6 3a2 2 0 11-4 0 2 2 0 014 0zM7 10a2 2 0 11-4 0 2 2 0 014 0z"></path></svg>
+                        </span>
+                        Meus Alunos
+                    </h3>
+                    <p class="text-sm text-slate-500 mb-6">Acompanhe os resultados dos alunos que já preencheram o questionário.</p>
+                    
+                    <div class="space-y-3.5 flex-1">
+                        <!-- Aluno Exemplo 1 -->
+                        <div class="p-4 bg-slate-50 border border-slate-200/80 rounded-2xl flex justify-between items-center cursor-pointer hover:border-blue-500 hover:bg-blue-50/30 transition-all">
+                            <div>
+                                <p class="font-bold text-slate-900">João Silva</p>
+                                <p class="text-xs text-blue-700 font-bold bg-blue-100 px-2.5 py-0.5 rounded-full inline-block mt-1">Perfil Visual Forte</p>
+                            </div>
+                            <svg class="w-5 h-5 text-slate-400" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5l7 7-7 7"></path></svg>
+                        </div>
+                        <!-- Aluno Exemplo 2 -->
+                        <div class="p-4 bg-slate-50 border border-slate-200/80 rounded-2xl flex justify-between items-center cursor-pointer hover:border-blue-500 hover:bg-blue-50/30 transition-all">
+                            <div>
+                                <p class="font-bold text-slate-900">Maria Oliveira</p>
+                                <p class="text-xs text-purple-700 font-bold bg-purple-100 px-2.5 py-0.5 rounded-full inline-block mt-1">Alta Lógica Verbal</p>
+                            </div>
+                            <svg class="w-5 h-5 text-slate-400" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5l7 7-7 7"></path></svg>
+                        </div>
+                        <!-- Aluno Exemplo 3 -->
+                        <div class="p-4 bg-slate-50 border border-slate-200/80 rounded-2xl flex justify-between items-center cursor-pointer hover:border-blue-500 hover:bg-blue-50/30 transition-all">
+                            <div>
+                                <p class="font-bold text-slate-900">Lucas Santos</p>
+                                <p class="text-xs text-amber-800 font-bold bg-amber-100 px-2.5 py-0.5 rounded-full inline-block mt-1">Sensibilidade Auditiva</p>
+                            </div>
+                            <svg class="w-5 h-5 text-slate-400" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5l7 7-7 7"></path></svg>
+                        </div>
+                    </div>
+
+                    <button class="w-full mt-6 text-blue-600 font-bold py-3 hover:bg-blue-50 rounded-xl transition-colors border-2 border-dashed border-blue-200">
+                        + Adicionar comentário sobre aluno
+                    </button>
+                </section>
+            </div>
+        </div>
+    </main>
+
+    <!-- ========================================== -->
+    <!-- TELA 6: PLANOS PARA INSTITUIÇÃO            -->
+    <!-- ========================================== -->
+    <main id="tela-planos-instituicao" class="tela flex-1 w-full max-w-7xl px-4 py-12 flex-col content-layer items-center">
+        
+        <div class="w-full flex justify-between items-center mb-6">
+            <button onclick="navegarPara('tela-inicial')" class="bg-white border border-slate-200 text-slate-700 hover:text-slate-950 font-bold flex items-center rounded-xl px-4 py-2.5 shadow-sm transition-all">
+                <svg class="w-5 h-5 mr-1.5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M15 19l-7-7 7-7"></path></svg> Voltar
+            </button>
+            <h2 class="text-3xl md:text-4xl font-black text-slate-900 text-center flex-1 mr-12">Planos para Instituições</h2>
+        </div>
+
+        <p class="text-base md:text-lg text-slate-600 max-w-3xl text-center mb-12">
+            Escolha o pacote ideal para a sua instituição. Todos os planos possuem <strong class="text-[#E62E2D] font-extrabold">duração de 12 meses</strong> e itens proporcionais à quantidade de alunos.
+        </p>
+
+        <!-- Grid de Preços Completa (Todos os 5 itens por plano preservados) -->
+        <div class="grid md:grid-cols-2 lg:grid-cols-4 gap-6 w-full mb-16">
+            
+            <!-- PLANO INDIVIDUAL -->
+            <div class="bg-white rounded-3xl shadow-md border-2 border-slate-200/80 flex flex-col overflow-hidden hover:border-blue-500 transition-all">
+                <div class="bg-slate-900 py-4 text-center text-white">
+                    <h3 class="text-lg font-extrabold tracking-wide">INDIVIDUAL</h3>
+                </div>
+                <div class="p-6 flex-1 flex flex-col">
+                    <div class="text-center mb-5">
+                        <span class="text-3xl font-black text-slate-900">R$ 500</span><span class="text-slate-500 font-semibold">/mês</span>
+                        <p class="text-xs font-bold text-slate-400 mt-1">Anual: x12</p>
+                    </div>
+                    <div class="bg-blue-50 border border-blue-100 rounded-xl py-2 text-center text-blue-700 font-extrabold mb-6">
+                        1 Aluno
+                    </div>
+                    <ul class="space-y-3 text-sm text-slate-600 mb-8 flex-1 font-medium">
+                        <li class="flex items-start"><svg class="w-5 h-5 text-emerald-500 mr-2 shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M5 13l4 4L19 7"></path></svg> 1 Aplicação do Questionário A5</li>
+                        <li class="flex items-start"><svg class="w-5 h-5 text-emerald-500 mr-2 shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M5 13l4 4L19 7"></path></svg> 1 Tradução de resultados</li>
+                        <li class="flex items-start"><svg class="w-5 h-5 text-emerald-500 mr-2 shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M5 13l4 4L19 7"></path></svg> 1 Lista de adaptações recomendadas</li>
+                        <li class="flex items-start"><svg class="w-5 h-5 text-emerald-500 mr-2 shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M5 13l4 4L19 7"></path></svg> 12 Acompanhamentos presenciais (1/mês)</li>
+                        <li class="flex items-start"><svg class="w-5 h-5 text-emerald-500 mr-2 shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M5 13l4 4L19 7"></path></svg> 3 Apostilas para guiar os professores</li>
+                    </ul>
+                    <button class="w-full bg-slate-900 hover:bg-blue-600 text-white font-bold py-3.5 rounded-xl transition-colors">Selecionar</button>
+                </div>
+            </div>
+
+            <!-- PLANO COMBO PEQUENO -->
+            <div class="bg-white rounded-3xl shadow-md border-2 border-slate-200/80 flex flex-col overflow-hidden hover:border-blue-500 transition-all">
+                <div class="bg-slate-900 py-4 text-center text-white">
+                    <h3 class="text-lg font-extrabold tracking-wide">COMBO PEQUENO</h3>
+                </div>
+                <div class="p-6 flex-1 flex flex-col">
+                    <div class="text-center mb-5">
+                        <span class="text-3xl font-black text-slate-900">R$ 4.000</span><span class="text-slate-500 font-semibold">/mês</span>
+                        <p class="text-xs font-bold text-slate-400 mt-1">Anual: x12</p>
+                    </div>
+                    <div class="bg-blue-50 border border-blue-100 rounded-xl py-2 text-center text-blue-700 font-extrabold mb-6">
+                        10 Alunos
+                    </div>
+                    <ul class="space-y-3 text-sm text-slate-600 mb-8 flex-1 font-medium">
+                        <li class="flex items-start"><svg class="w-5 h-5 text-emerald-500 mr-2 shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M5 13l4 4L19 7"></path></svg> 10 Aplicações do Questionário A5</li>
+                        <li class="flex items-start"><svg class="w-5 h-5 text-emerald-500 mr-2 shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M5 13l4 4L19 7"></path></svg> 10 Traduções de resultados</li>
+                        <li class="flex items-start"><svg class="w-5 h-5 text-emerald-500 mr-2 shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M5 13l4 4L19 7"></path></svg> 10 Listas de adaptações recomendadas</li>
+                        <li class="flex items-start"><svg class="w-5 h-5 text-emerald-500 mr-2 shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M5 13l4 4L19 7"></path></svg> 12 Acompanhamentos presenciais (1/mês)</li>
+                        <li class="flex items-start"><svg class="w-5 h-5 text-emerald-500 mr-2 shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M5 13l4 4L19 7"></path></svg> 4 Apostilas para guiar os professores</li>
+                    </ul>
+                    <button class="w-full bg-slate-900 hover:bg-blue-600 text-white font-bold py-3.5 rounded-xl transition-colors">Selecionar</button>
+                </div>
+            </div>
+
+            <!-- PLANO COMBO MÉDIO -->
+            <div class="bg-white rounded-3xl shadow-md border-2 border-slate-200/80 flex flex-col overflow-hidden hover:border-blue-500 transition-all">
+                <div class="bg-slate-900 py-4 text-center text-white">
+                    <h3 class="text-lg font-extrabold tracking-wide">COMBO MÉDIO</h3>
+                </div>
+                <div class="p-6 flex-1 flex flex-col">
+                    <div class="text-center mb-5">
+                        <span class="text-3xl font-black text-slate-900">R$ 5.250</span><span class="text-slate-500 font-semibold">/mês</span>
+                        <p class="text-xs font-bold text-slate-400 mt-1">Anual: x12</p>
+                    </div>
+                    <div class="bg-blue-50 border border-blue-100 rounded-xl py-2 text-center text-blue-700 font-extrabold mb-6">
+                        15 Alunos
+                    </div>
+                    <ul class="space-y-3 text-sm text-slate-600 mb-8 flex-1 font-medium">
+                        <li class="flex items-start"><svg class="w-5 h-5 text-emerald-500 mr-2 shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M5 13l4 4L19 7"></path></svg> 15 Aplicações do Questionário A5</li>
+                        <li class="flex items-start"><svg class="w-5 h-5 text-emerald-500 mr-2 shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M5 13l4 4L19 7"></path></svg> 15 Traduções de resultados</li>
+                        <li class="flex items-start"><svg class="w-5 h-5 text-emerald-500 mr-2 shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M5 13l4 4L19 7"></path></svg> 15 Listas de adaptações recomendadas</li>
+                        <li class="flex items-start"><svg class="w-5 h-5 text-emerald-500 mr-2 shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M5 13l4 4L19 7"></path></svg> 12 Acompanhamentos presenciais (1/mês)</li>
+                        <li class="flex items-start"><svg class="w-5 h-5 text-emerald-500 mr-2 shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M5 13l4 4L19 7"></path></svg> 5 Apostilas para guiar os professores</li>
+                    </ul>
+                    <button class="w-full bg-slate-900 hover:bg-blue-600 text-white font-bold py-3.5 rounded-xl transition-colors">Selecionar</button>
+                </div>
+            </div>
+
+            <!-- PLANO COMBO GRANDE -->
+            <div class="bg-white rounded-3xl shadow-md border-2 border-slate-200/80 flex flex-col overflow-hidden hover:border-blue-500 transition-all">
+                <div class="bg-slate-900 py-4 text-center text-white">
+                    <h3 class="text-lg font-extrabold tracking-wide">COMBO GRANDE</h3>
+                </div>
+                <div class="p-6 flex-1 flex flex-col">
+                    <div class="text-center mb-5">
+                        <span class="text-3xl font-black text-slate-900">R$ 6.000</span><span class="text-slate-500 font-semibold">/mês</span>
+                        <p class="text-xs font-bold text-slate-400 mt-1">Anual: x12</p>
+                    </div>
+                    <div class="bg-blue-50 border border-blue-100 rounded-xl py-2 text-center text-blue-700 font-extrabold mb-6">
+                        20 Alunos
+                    </div>
+                    <ul class="space-y-3 text-sm text-slate-600 mb-8 flex-1 font-medium">
+                        <li class="flex items-start"><svg class="w-5 h-5 text-emerald-500 mr-2 shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M5 13l4 4L19 7"></path></svg> 20 Aplicações do Questionário A5</li>
+                        <li class="flex items-start"><svg class="w-5 h-5 text-emerald-500 mr-2 shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M5 13l4 4L19 7"></path></svg> 20 Traduções de resultados</li>
+                        <li class="flex items-start"><svg class="w-5 h-5 text-emerald-500 mr-2 shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M5 13l4 4L19 7"></path></svg> 20 Listas de adaptações recomendadas</li>
+                        <li class="flex items-start"><svg class="w-5 h-5 text-emerald-500 mr-2 shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M5 13l4 4L19 7"></path></svg> 12 Acompanhamentos presenciais (1/mês)</li>
+                        <li class="flex items-start"><svg class="w-5 h-5 text-emerald-500 mr-2 shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M5 13l4 4L19 7"></path></svg> 10 Apostilas para guiar os professores</li>
+                    </ul>
+                    <button class="w-full bg-slate-900 hover:bg-blue-600 text-white font-bold py-3.5 rounded-xl transition-colors">Selecionar</button>
+                </div>
+            </div>
+
+        </div>
+
+        <!-- SEÇÃO: Benefícios Extras Inclusos no Portal -->
+        <div class="w-full max-w-5xl bg-white rounded-3xl shadow-lg border border-slate-200 p-8 md:p-12">
+            <h3 class="text-2xl md:text-3xl font-black text-slate-900 text-center mb-10">Benefícios Extras Inclusos no Portal</h3>
+            
+            <div class="grid md:grid-cols-3 gap-8">
+                <div class="text-center p-4 rounded-2xl bg-slate-50 border border-slate-100">
+                    <div class="bg-blue-600 w-16 h-16 rounded-2xl flex items-center justify-center mx-auto mb-4 shadow-md text-white">
+                        <svg class="w-8 h-8" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 19v-6a2 2 0 00-2-2H5a2 2 0 00-2 2v6a2 2 0 002 2h2a2 2 0 002-2zm0 0V9a2 2 0 012-2h2a2 2 0 012 2v10m-6 0a2 2 0 002 2h2a2 2 0 002-2m0 0V5a2 2 0 012-2h2a2 2 0 012 2v14a2 2 0 01-2 2h-2a2 2 0 01-2-2z"></path></svg>
+                    </div>
+                    <h4 class="text-lg font-extrabold text-slate-900 mb-2">Painel de Gestão</h4>
+                    <p class="text-slate-600 text-sm">Monitore os resultados de todos os alunos simultaneamente em um painel simplificado.</p>
+                </div>
+                
+                <div class="text-center p-4 rounded-2xl bg-slate-50 border border-slate-100">
+                    <div class="bg-emerald-600 w-16 h-16 rounded-2xl flex items-center justify-center mx-auto mb-4 shadow-md text-white">
+                        <svg class="w-8 h-8" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 4.354a4 4 0 110 5.292M15 21H3v-1a6 6 0 0112 0v1zm0 0h6v-1a6 6 0 00-9-5.197M13 7a4 4 0 11-8 0 4 4 0 018 0z"></path></svg>
+                    </div>
+                    <h4 class="text-lg font-extrabold text-slate-900 mb-2">Acesso para Todos</h4>
+                    <p class="text-slate-600 text-sm">Canal de retirada de dúvidas para os alunos, professores e instituições.</p>
+                </div>
+                
+                <div class="text-center p-4 rounded-2xl bg-slate-50 border border-slate-100">
+                    <div class="bg-[#E62E2D] w-16 h-16 rounded-2xl flex items-center justify-center mx-auto mb-4 shadow-md text-white">
+                        <svg class="w-8 h-8" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M18.364 5.636l-3.536 3.536m0 5.656l3.536 3.536M9.172 9.172L5.636 5.636m3.536 9.192l-3.536 3.536M21 12a9 9 0 11-18 0 9 9 0 0118 0zm-5 0a4 4 0 11-8 0 4 4 0 018 0z"></path></svg>
+                    </div>
+                    <h4 class="text-lg font-extrabold text-slate-900 mb-2">Suporte Constante</h4>
+                    <p class="text-slate-600 text-sm">Atualização periódica dos materiais auxiliares fornecidos digitalmente aos professores.</p>
+                </div>
+            </div>
+        </div>
+    </main>
+
+    <!-- ========================================== -->
+    <!-- TELA 2: LOGIN DO ALUNO                     -->
+    <!-- ========================================== -->
+    <main id="tela-login-aluno" class="tela flex-1 w-full max-w-md px-4 py-12 flex-col items-center justify-center content-layer">
+        <div class="bg-white rounded-3xl shadow-2xl w-full p-8 border border-slate-200 border-t-8 border-t-[#2546E8]">
+            <button onclick="navegarPara('tela-inicial')" class="text-slate-500 hover:text-slate-900 font-bold text-sm flex items-center mb-6 focus:outline-none">
+                <svg class="w-5 h-5 mr-1" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M15 19l-7-7 7-7"></path></svg> Voltar ao Início
+            </button>
+            <div class="text-center mb-8">
+                <div class="bg-blue-100 p-4 rounded-2xl inline-block mb-4 shadow-sm">
+                    <svg class="w-10 h-10 text-[#2546E8]" fill="none" stroke="currentColor" viewBox="0 0 24 24"><circle cx="12" cy="8" r="4" stroke-width="2"></circle><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 21v-2a4 4 0 0 1 4-4h4a4 4 0 0 1 4 4v2"></path></svg>
+                </div>
+                <h2 class="text-3xl font-black text-slate-900 mb-1">Área do Aluno</h2>
+                <p class="text-slate-500 text-sm">Acesse com seus dados institucionais</p>
+            </div>
+            <form id="form-login" onsubmit="fazerLogin(event)" class="space-y-5">
+                <div>
+                    <label for="matricula" class="block text-sm font-bold text-slate-700 mb-2">Sua Matrícula</label>
+                    <input type="text" id="matricula" required placeholder="Escreva sua matrícula aqui" class="w-full px-4 py-3.5 rounded-xl border-2 border-slate-200 focus:border-[#2546E8] focus:outline-none text-base transition-colors bg-slate-50">
+                </div>
+                <div>
+                    <label for="senha" class="block text-sm font-bold text-slate-700 mb-2">Sua Senha</label>
+                    <input type="password" id="senha" required placeholder="••••••••" class="w-full px-4 py-3.5 rounded-xl border-2 border-slate-200 focus:border-[#2546E8] focus:outline-none text-base transition-colors bg-slate-50">
+                </div>
+                <button type="submit" class="w-full bg-[#2546E8] hover:bg-blue-800 text-white font-bold text-lg px-8 py-4 rounded-xl shadow-lg transition-all mt-2">ENTRAR</button>
+            </form>
+        </div>
+    </main>
+
+    <!-- ========================================== -->
+    <!-- TELA 3: PAINEL DO ALUNO                    -->
+    <!-- ========================================== -->
+    <main id="tela-painel-aluno" class="tela flex-1 w-full max-w-4xl px-4 py-12 flex-col content-layer">
+        <div class="bg-white rounded-3xl shadow-sm border border-slate-200 p-6 md:p-8 flex justify-between items-center mb-8">
+            <div>
+                <span class="text-xs font-extrabold uppercase tracking-widest text-[#2546E8] block mb-1">Área do Estudante</span>
+                <h2 class="text-2xl md:text-3xl font-black text-slate-900">Matrícula:  <span id="nome-aluno-display" class="text-[#2546E8]"></span></h2>
+                <p class="text-sm md:text-base text-slate-500 mt-1">Por favor, preencha seus dados antes de iniciar o questionário.</p>
+            </div>
+            <button onclick="navegarPara('tela-inicial')" class="text-red-600 hover:bg-red-100 font-bold px-5 py-2.5 bg-red-50 rounded-xl transition-colors">Sair</button>
+        </div>
+
+        <div class="bg-white rounded-3xl shadow-xl border border-slate-200 p-8 md:p-10 flex flex-col items-center">
+            <h3 class="text-2xl md:text-3xl font-black text-slate-900 mb-6">Dados do Questionário A5</h3>
+            <form id="form-dados-a5" onsubmit="iniciarQuestionario(event)" class="w-full max-w-lg space-y-5">
+                <div>
+                    <label for="nome" class="block text-sm font-bold text-slate-700 mb-2">Nome Completo</label>
+                    <input type="text" id="nome" required placeholder="Digite seu nome completo aqui" class="w-full px-4 py-3.5 rounded-xl border-2 border-slate-200 focus:border-[#2546E8] focus:outline-none bg-slate-50">
+                </div>
+                <div>
+                    <label for="curso" class="block text-sm font-bold text-slate-700 mb-2">Período Escolar</label>
+                    <input type="text" id="curso" required placeholder="Ensino Fundamental ou Ensino Médio" class="w-full px-4 py-3.5 rounded-xl border-2 border-slate-200 focus:border-[#2546E8] focus:outline-none bg-slate-50">
+                </div>
+                <div>
+                    <label for="ano" class="block text-sm font-bold text-slate-700 mb-2">Ano Escolar</label>
+                    <input type="number" id="ano" min="1" max="9" required placeholder="Insira seu ano escolar aqui" class="w-full px-4 py-3.5 rounded-xl border-2 border-slate-200 focus:border-[#2546E8] focus:outline-none bg-slate-50">
+                </div>
+                <button type="submit" class="w-full bg-[#2546E8] hover:bg-blue-800 text-white font-bold text-lg px-12 py-4 rounded-2xl shadow-lg hover:scale-[1.01] transform transition-all mt-4">
+                    COMEÇAR QUESTIONÁRIO A5
+                </button>
+            </form>
+        </div>
+    </main>
+
+    <!-- ========================================== -->
+    <!-- TELA 4: QUESTIONÁRIO ATUALIZADO (50 PERG.) -->
+    <!-- ========================================== -->
+    <main id="tela-questionario" class="tela flex-1 w-full max-w-3xl px-4 py-12 flex-col content-layer">
+        <div class="bg-white rounded-3xl shadow-2xl w-full p-8 md:p-10 border border-slate-200 border-t-8 border-t-[#2546E8]">
+            <div class="flex justify-between items-center mb-4">
+                <h2 class="text-2xl font-black text-slate-900">Questionário A5</h2>
+                <span class="text-[#2546E8] font-extrabold bg-blue-50 border border-blue-100 px-4 py-1.5 rounded-full text-sm" id="contador-pergunta"></span>
+            </div>
+            
+            <div class="w-full bg-slate-200 rounded-full h-3 mb-8 overflow-hidden">
+                <div id="barra-progresso" class="a5-gradient-bar h-3 rounded-full transition-all duration-300"></div>
+            </div>
+
+            <div class="mb-6 bg-blue-50/80 border-l-4 border-[#2546E8] p-4 rounded-r-xl">
+                <p class="text-sm text-slate-700 font-semibold">
+                    Mova o cursor de <strong class="text-red-600">-5 (Discordo Fortemente)</strong> a <strong class="text-emerald-600">+5 (Concordo Fortemente)</strong>.
+                </p>
+            </div>
+
+            <div class="mb-8 min-h-[110px] flex items-center bg-slate-50 p-6 rounded-2xl border border-slate-200/80">
+                <h3 id="texto-pergunta" class="text-xl md:text-2xl text-slate-900 font-bold leading-relaxed"></h3>
+            </div>
+
+            <div class="mb-8 bg-white p-6 rounded-2xl border-2 border-slate-200">
+                <div class="flex justify-between text-sm font-extrabold mb-2">
+                    <span class="text-red-600">Discordo (-5)</span>
+                    <span class="text-slate-400">Neutro (0)</span>
+                    <span class="text-emerald-600">Concordo (+5)</span>
+                </div>
+                <input type="range" id="slider-resposta" min="-5" max="5" value="0" oninput="atualizarValorSlider(this.value)">
+                <div class="text-center mt-4">
+                    <span class="text-4xl font-black text-[#2546E8] bg-blue-50 px-8 py-2.5 rounded-2xl shadow-sm border border-blue-200 inline-block" id="valor-selecionado">0</span>
+                </div>
+            </div>
+
+            <div class="flex justify-between mt-8 pt-6 border-t border-slate-200">
+                <button onclick="perguntaAnterior()" id="btn-voltar-q" class="bg-slate-100 hover:bg-slate-200 text-slate-700 font-bold px-6 py-3 rounded-xl hidden transition-colors">Voltar</button>
+                <button onclick="proximaPergunta()" class="ml-auto bg-[#2546E8] hover:bg-blue-800 text-white font-bold px-10 py-3.5 rounded-xl shadow-lg transition-colors">Próxima</button>
+            </div>
+        </div>
+    </main>
+
+    <!-- ========================================== -->
+    <!-- TELA 5: RESULTADO A5 ATUALIZADO            -->
+    <!-- ========================================== -->
+    <main id="tela-resultado" class="tela flex-1 w-full max-w-4xl px-4 py-12 flex-col content-layer items-center justify-center">
+        <div class="bg-white rounded-3xl shadow-2xl w-full p-8 md:p-10 border border-slate-200 border-t-8 border-t-emerald-500">
+            <div class="text-center mb-8">
+                <h2 class="text-3xl md:text-4xl font-black text-slate-900 mb-2">Resultados do A5</h2>
+                <p class="text-base md:text-lg text-slate-600">Os resultados variam de -100 a +100, indicando a sua sensibilidade, deficiência e afinidade para cada aspecto.</p>
+            </div>
+            <div class="grid md:grid-cols-2 gap-8 mb-8">
+                <div class="bg-blue-50/70 rounded-2xl p-6 border border-blue-200/80 h-fit">
+                    <h3 class="text-xl font-black text-slate-900 mb-4 border-b border-blue-200 pb-2">Seus Dados</h3>
+                    <ul class="space-y-3 text-base md:text-lg">
+                        <li class="flex justify-between"><span class="font-bold text-slate-600">Nome:</span> <span id="res-nome" class="text-[#2546E8] font-extrabold"></span></li>
+                        <li class="flex justify-between"><span class="font-bold text-slate-600">Curso:</span> <span id="res-curso" class="text-[#2546E8] font-extrabold"></span></li>
+                        <li class="flex justify-between"><span class="font-bold text-slate-600">Ano:</span> <span id="res-ano" class="text-[#2546E8] font-extrabold"></span></li>
+                    </ul>
+                </div>
+                <div class="bg-slate-50 rounded-2xl p-6 border border-slate-200">
+                    <h3 class="text-xl font-black text-slate-900 mb-4 border-b border-slate-200 pb-2">Resultado por Categoria</h3>
+                    <ul class="space-y-2.5 text-sm" id="lista-pontuacoes"></ul>
+                </div>
+            </div>
+            <div class="text-center">
+                <button onclick="navegarPara('tela-painel-aluno')" class="bg-[#2546E8] hover:bg-blue-800 text-white font-bold text-lg px-10 py-4 rounded-full shadow-lg transition-all">VOLTAR AO INÍCIO</button>
+            </div>
+        </div>
+    </main>
+
+    <!-- Rodapé -->
+    <footer class="w-full py-6 text-center text-slate-500 text-sm mt-auto content-layer border-t border-slate-200 bg-white">
+        <p class="font-semibold">Análises para Acessibilidade e Adaptação de Alunos Autistas </p>
+    </footer>
+
+    <script>
+        function navegarPara(idTela) {
+            document.querySelectorAll('.tela').forEach(tela => {
+                tela.classList.remove('ativa');
+                tela.style.display = 'none';
+            });
+            const telaDestino = document.getElementById(idTela);
+            if (telaDestino) {
+                telaDestino.style.display = 'flex';
+                setTimeout(() => telaDestino.classList.add('ativa'), 10);
+            }
+            window.scrollTo({ top: 0, behavior: 'smooth' });
+        }
+
+        function fazerLogin(event) {
+            event.preventDefault();
+            const matricula = document.getElementById('matricula').value;
+            if(matricula) {
+                document.getElementById('nome-aluno-display').innerText = matricula;
+                navegarPara('tela-painel-aluno');
+            }
+        }
+
+        function fazerLoginProfessor(event) {
+            event.preventDefault();
+            const matriculaProf = document.getElementById('matricula-prof').value;
+            if(matriculaProf) {
+                document.getElementById('nome-prof-display').innerText = matriculaProf;
+                navegarPara('tela-painel-professor');
+            }
+        }
+
+        // BASE DE DADOS A5 OFICIAL ATUALIZADA - 50 PERGUNTAS
+        const perguntasA5 = [
+            // Sistema Sensorial Auditivo
+            { texto: "Tenho dificuldades para processar sons de diferentes fontes, então não consigo entender quando várias pessoas falam ao mesmo tempo.", categoria: 'ssa' },
+            { texto: "Evito ficar dentro da sala de aula quando há barulho em excesso.", categoria: 'ssa' },
+            { texto: "Sons altos me incomodam além do que aparenta às outras pessoas.", categoria: 'ssa' },
+            { texto: "O som das folhas de papel, giz no quadro ou qualquer outro som baixo me incomodam tanto quanto os barulhos altos.", categoria: 'ssa' },
+            // Sistema Sensorial Visual
+            { texto: "Me incomoda muito quando acendem as luzes da sala de aula após apagadas para a exibição de algo.", categoria: 'ssv' },
+            { texto: "Luzes brancas parecem mais fortes do que realmente são.", categoria: 'ssv' },
+            { texto: "A luz da lâmpada incandescente (amarela) é mais confortável que a das fluorescentes (brancas).", categoria: 'ssv' },
+            { texto: "Minha visão quase se distorce ao ver luzes fortes.", categoria: 'ssv' },
+            // Sistema Sensorial Tátil
+            { texto: "Tenho dificuldades para usar objetos por conta da textura que possuem.", categoria: 'sst' },
+            { texto: "Evito contatos físicos como abraços com a maioria das pessoas.", categoria: 'sst' },
+            { texto: "A textura de certos tecidos me incomoda.", categoria: 'sst' },
+            { texto: "Preciso de materiais específicos devido às suas texturas.", categoria: 'sst' },
+            // Sistema Sensorial Olfativo
+            { texto: "Sinto cheiros que as outras pessoas normalmente não sentem.", categoria: 'sso' },
+            { texto: "Perfumes e colônias me incomodam bastante.", categoria: 'sso' },
+            { texto: "Evito frequentar ambientes que possuem cheiros marcantes.", categoria: 'sso' },
+            { texto: "Sinto mal-estar ao sentir determinados cheiros.", categoria: 'sso' },
+            // Sistema Sensorial Gustativo
+            { texto: "Evito determinados alimentos devido às sua texturas e/ou sabores.", categoria: 'ssg' },
+            { texto: "Tenho seletividade alimentar.", categoria: 'ssg' },
+            { texto: "Sabores específicos tiram a minha concentração.", categoria: 'ssg' },
+            { texto: "Mastigo objetos por causa das suas texturas e/ou sabores.", categoria: 'ssg' },
+            // Sentidos Motores Proprioceptivo
+            { texto: "Não consigo fazer atividades de maneira automática.", categoria: 'smp' },
+            { texto: "Tenho dificuldades para escrever.", categoria: 'smp' },
+            { texto: "Atividades como cortar um papel com uma tesoura são complicadas pra mim.", categoria: 'smp' },
+            { texto: "Não consigo fazer linhas retas com a caneta.", categoria: 'smp' },
+            { texto: "Esbarro nas pessoas enquanto ando.", categoria: 'smp' },
+            // Sentidos Motores Vestibular
+            { texto: "Tenho um equilíbrio ruim.", categoria: 'smv' },
+            { texto: "Me atrapalho quando vou subir numa escada rolante.", categoria: 'smv' },
+            { texto: "Tenho medo de alturas, pois sempre acho que vou cair.", categoria: 'smv' },
+            { texto: "Tenho dificuldades para realizar movimentos coordenados.", categoria: 'smv' },
+            { texto: "Não consigo bater palmas em sincronia com os outros.", categoria: 'smv' },
+            // Sentidos Motores Força
+            { texto: "Não tenho bom desempenho em aulas de educação física.", categoria: 'smf' },
+            { texto: "Não tenho força para realizar as tarefas que as outras pessoas fazem.", categoria: 'smf' },
+            { texto: "Não consigo manter a postura na cadeira por muito tempo.", categoria: 'smf' },
+            { texto: "Sinto-me cansado/a constantemente.", categoria: 'smf' },
+            { texto: "Tenho dificuldades para aplicar a força ideal nas atividades do dia a dia.", categoria: 'smf' },
+            // Tipos de Pensamento Visual
+            { texto: "Compreendo melhor informações quando elas são passadas com recursos visuais.", categoria: 'tpv' },
+            { texto: "Fazer mapas mentais me ajudar a compreender o conteúdo.", categoria: 'tpv' },
+            { texto: "Ao pensar em algo, primeiro visualizo sua aparência.", categoria: 'tpv' },
+            { texto: "Tenho afinidades com atividades artísticas visuais.", categoria: 'tpv' },
+            { texto: "Atrelo um conceito à uma imagem, para o compreender melhor.", categoria: 'tpv' },
+            // Tipos de Pensamento Padrão
+            { texto: "Compreendo melhor matérias lógicas e exatas.", categoria: 'tpp' },
+            { texto: "Busco códigos ou padrões nas coisas que vejo.", categoria: 'tpp' },
+            { texto: "Considero jogos como xadrez, damas e/ou sudoku fáceis de entender.", categoria: 'tpp' },
+            { texto: "Me interesso por sistemas e estruturas.", categoria: 'tpp' },
+            { texto: "Sinto afinidade por geometria, álgebra e/ou trigonometria.", categoria: 'tpp' },
+            // Tipos de Pensamento Verbal
+            { texto: "Me interesso por fatos, listas e/ou estatísticas.", categoria: 'tpve' },
+            { texto: "Sinto afinidade por História, Geografia, Sociologia e/ou Filosofia.", categoria: 'tpve' },
+            { texto: "Tenho boas habilidades de escrita.", categoria: 'tpve' },
+            { texto: "Me lembro de citações e/ou falas de determinadas pessoas.", categoria: 'tpve' },
+            { texto: "Compreendo melhor os conteúdos que possuem texto.", categoria: 'tpve' }
+        ];
+
+        const nomesCategorias = {
+            ssa: "S.S. Auditivo", ssv: "S.S. Visual", sst: "S.S. Tátil", sso: "S.S. Olfativo", ssg: "S.S. Gustativo",
+            smp: "S.M. Proprioceptivo", smv: "S.M. Vestibular", smf: "S.M. Força",
+            tpv: "T.P. Visual", tpp: "T.P. Padrão", tpve: "T.P. Verbal"
+        };
+        
+        function embaralharArray(array) {
+            const copia = [...array];
+            for (let i = copia.length - 1; i > 0; i--) {
+                const j = Math.floor(Math.random() * (i + 1));
+                [copia[i], copia[j]] = [copia[j], copia[i]];
+            }
+            return copia;
+        }
+
+        let perguntasEmbaralhadas = [];
+        let perguntaAtualIndex = 0;
+        let respostasAluno = {}; 
+
+        function iniciarQuestionario(event) {
+            event.preventDefault();
+            perguntasEmbaralhadas = embaralharArray(perguntasA5);
+            perguntaAtualIndex = 0;
+            respostasAluno = {};
+            document.getElementById('res-nome').innerText = document.getElementById('nome').value;
+            document.getElementById('res-curso').innerText = document.getElementById('curso').value;
+            document.getElementById('res-ano').innerText = document.getElementById('ano').value;
+            renderizarPergunta();
+            navegarPara('tela-questionario');
+        }
+
+        function atualizarValorSlider(valor) { 
+            let visual = valor > 0 ? "+" + valor : valor;
+            document.getElementById('valor-selecionado').innerText = visual; 
+        }
+
+        function renderizarPergunta() {
+            const pergunta = perguntasEmbaralhadas[perguntaAtualIndex];
+            document.getElementById('texto-pergunta').innerText = pergunta.texto;
+            document.getElementById('contador-pergunta').innerText = `${perguntaAtualIndex + 1} de ${perguntasEmbaralhadas.length}`;
+            const progresso = ((perguntaAtualIndex) / perguntasEmbaralhadas.length) * 100;
+            document.getElementById('barra-progresso').style.width = `${progresso}%`;
+            const valorSalvo = respostasAluno[perguntaAtualIndex] !== undefined ? respostasAluno[perguntaAtualIndex] : 0;
+            document.getElementById('slider-resposta').value = valorSalvo;
+            atualizarValorSlider(valorSalvo);
+            document.getElementById('btn-voltar-q').style.display = perguntaAtualIndex > 0 ? 'block' : 'none';
+        }
+
+        function proximaPergunta() {
+            respostasAluno[perguntaAtualIndex] = parseInt(document.getElementById('slider-resposta').value, 10);
+            if (perguntaAtualIndex < perguntasEmbaralhadas.length - 1) {
+                perguntaAtualIndex++;
+                renderizarPergunta();
+            } else { finalizarQuestionario(); }
+        }
+
+        function perguntaAnterior() {
+            if (perguntaAtualIndex > 0) {
+                perguntaAtualIndex--;
+                renderizarPergunta();
+            }
+        }
+
+        function finalizarQuestionario() {
+            let totais = { ssa: 0, ssv: 0, sst: 0, sso: 0, ssg: 0, smp: 0, smv: 0, smf: 0, tpv: 0, tpp: 0, tpve: 0 };
+            
+            for (let i = 0; i < perguntasEmbaralhadas.length; i++) {
+                totais[perguntasEmbaralhadas[i].categoria] += respostasAluno[i] ?? 0;
+            }
+            
+            // Sistema Sensorial x5
+            ['ssa', 'ssv', 'sst', 'sso', 'ssg'].forEach(cat => totais[cat] *= 5);
+            // Sentidos Motores e Tipos de Pensamento x4
+            ['smp', 'smv', 'smf', 'tpv', 'tpp', 'tpve'].forEach(cat => totais[cat] *= 4);
+
+            const listaResultados = document.getElementById('lista-pontuacoes');
+            listaResultados.innerHTML = ''; 
+            
+            for (const cat in totais) {
+                let corValor = totais[cat] > 0 ? 'text-emerald-700 bg-emerald-100' : 'text-red-700 bg-red-100';
+                if(totais[cat] === 0) corValor = 'text-slate-600 bg-slate-200';
+
+                listaResultados.innerHTML += `
+                    <li class="flex justify-between items-center p-2.5 bg-white hover:bg-slate-100 rounded-xl transition-colors border border-slate-200/70">
+                        <span class="font-bold text-slate-700">${nomesCategorias[cat]}</span> 
+                        <span class="font-black text-base px-3.5 py-1 rounded-lg ${corValor}">${totais[cat]}</span>
+                    </li>`;
+            }
+            document.getElementById('barra-progresso').style.width = `100%`;
+            navegarPara('tela-resultado');
+        }
+    </script>
+</body>
+</html>
