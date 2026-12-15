@@ -1,8 +1,12 @@
 <?php
 
-use Illuminate\Foundation\Inspiring;
-use Illuminate\Support\Facades\Artisan;
+// Manipulação GET
+Route::get('/formulario', function (Illuminate\Http\Request $request) {
+    return "Olá, " . e($request->query('name', 'Visitante')) . "! (GET)\n";
+});
 
-Artisan::command('inspire', function () {
-    $this->comment(Inspiring::quote());
-})->purpose('Display an inspiring quote');
+// Manipulação POST
+Route::post('/formulario', function (Illuminate\Http\Request $request) {
+    return response()
+        ->json(['mensagem' => "Olá, " . e($request->input('name')) . "! (POST)"],200,[],JSON_UNESCAPED_UNICODE);
+});
